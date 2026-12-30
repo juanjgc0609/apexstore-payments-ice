@@ -1,0 +1,37 @@
+subprojects {
+    apply plugin: 'java'
+
+    repositories {
+        mavenCentral()
+    }
+
+    tasks.withType(JavaCompile).configureEach {
+        options.release = 11
+        options.encoding = 'UTF-8'
+    }
+}
+
+def nodos = [
+    'nodo1-clientes' : 'co.apexstore.nodo1.clientes.EscenariosDemo',
+    'nodo2-ecommerce': 'co.apexstore.nodo2.ecommerce.ServidorEcommerce',
+    'nodo3-pasarelas': 'co.apexstore.nodo3.pasarelas.ServidorPasarelas',
+    'nodo4-datos'    : 'co.apexstore.nodo4.datos.ServidorDatos'
+]
+
+nodos.each { nombre, clasePrincipal ->
+    project(":${nombre}") {
+        apply plugin: 'application'
+
+        dependencies {
+            implementation project(':contratos')
+        }
+
+        application {
+            mainClass = clasePrincipal
+        }
+
+        tasks.named('run') {
+            workingDir = rootDir
+        }
+    }
+}

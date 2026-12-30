@@ -1,0 +1,23 @@
+apply plugin: 'java-library'
+
+def dirSlice = file('src/main/slice')
+def dirGenerado = layout.buildDirectory.dir('generated/slice')
+
+dependencies {
+    api 'com.zeroc:ice:3.7.10'
+}
+
+def compilarSlice = tasks.register('compilarSlice', Exec) {
+    inputs.dir(dirSlice)
+    outputs.dir(dirGenerado)
+    doFirst {
+        dirGenerado.get().asFile.mkdirs()
+    }
+    commandLine 'slice2java', '--output-dir', dirGenerado.get().asFile.path,
+            new File(dirSlice, 'ApexStore.ice').path
+}
+
+sourceSets.main.java.srcDir(dirGenerado)
+tasks.named('compileJava') {
+    dependsOn compilarSlice
+}
